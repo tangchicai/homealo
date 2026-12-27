@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Skia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <ProjectReference Include="..\..\Core\Homealo.Core\Homealo.Core.csproj" />
+    <ProjectReference Include="..\..\Core\Homealo.Networking\Homealo.Networking.csproj" />
+    <ProjectReference Include="..\..\Modules\ForzaTelemetry.Core\ForzaTelemetry.Core.csproj" />
+    <ProjectReference Include="..\..\Modules\Homealo.Clipboard\Homealo.Clipboard.csproj" />
+    <ProjectReference Include="..\..\Modules\Homealo.Voice\Homealo.Voice.csproj" />
+    <ProjectReference Include="..\..\Modules\Homealo.Video\Homealo.Video.csproj" />
+    <ProjectReference Include="..\..\Modules\Homealo.Games.Core\Homealo.Games.Core.csproj" />
+    <ProjectReference Include="..\..\Modules\Homealo.Games.Xiangqi\Homealo.Games.Xiangqi.csproj" />
+    <InternalsVisibleTo Include="ForzaTelemetry.Tests" />
+    <InternalsVisibleTo Include="Homealo.Modules.Tests" />
+    <InternalsVisibleTo Include="Homealo.Games.Xiangqi.Tests" />
+  </ItemGroup>
+</Project>

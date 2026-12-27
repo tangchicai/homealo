@@ -1,0 +1,68 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:forza="using:Homealo.UI.Controls.Forza"
+        x:Class="Homealo.Desktop.Hud.HudOverlayWindow"
+        Title="Homealo Forza HUD"
+        WindowDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        CanResize="True"
+        MinWidth="320"
+        MinHeight="92"
+        Width="560"
+        Height="210">
+  <Grid>
+    <!-- Adaptive-VSync Transparent Skia HUD -->
+    <forza:HudSkiaView x:Name="HudCanvas" />
+
+    <!-- Interactive Layout Edit Bar (hidden completely when click-through locked) -->
+    <Border x:Name="EditChromeBar"
+            IsVisible="False"
+            VerticalAlignment="Top"
+            HorizontalAlignment="Stretch"
+            Background="#CC0F172A"
+            BorderBrush="#38BDF8"
+            BorderThickness="0,0,0,1"
+            CornerRadius="12,12,0,0"
+            Padding="10,4"
+            Cursor="SizeAll">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+        <TextBlock Grid.Column="0"
+                   Text="拖拽移动 · 右下角缩放 · Ctrl+Alt+L 重新锁定鼠标穿透"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#38BDF8"
+                   VerticalAlignment="Center" />
+        <Button x:Name="BtnLockNow"
+                Grid.Column="1"
+                Content="🔒 锁定穿透"
+                FontSize="10.5"
+                Padding="7,2"
+                Background="#0F766E"
+                Foreground="White" />
+        <Button x:Name="BtnHideHud"
+                Grid.Column="2"
+                Content="✕"
+                FontSize="10.5"
+                Padding="6,2" />
+      </Grid>
+    </Border>
+
+    <!-- Bottom-Right Resize Grip (only visible in unlocked edit mode) -->
+    <Border x:Name="ResizeGrip"
+            IsVisible="False"
+            Width="18"
+            Height="18"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Margin="4"
+            CornerRadius="4"
+            Background="#AA38BDF8"
+            Cursor="BottomRightCorner">
+      <TextBlock Text="◢" FontSize="11" Foreground="#082F49" HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Border>
+  </Grid>
+</Window>

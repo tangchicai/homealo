@@ -1,0 +1,173 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Homealo.UI.ViewModels"
+             x:Class="Homealo.UI.Views.ClipboardPageView"
+             x:DataType="vm:ClipboardPageViewModel">
+  <ScrollViewer x:Name="RootScroll" Padding="20">
+    <StackPanel Spacing="14" MaxWidth="1040">
+      <!-- Header & Sync Bar -->
+      <Border Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="14">
+        <StackPanel Spacing="10">
+          <Grid x:Name="HeaderGrid" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel x:Name="HeaderTitlePanel" Grid.Column="0" Spacing="4">
+              <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4">
+                <TextBlock Text="跨设备剪贴板与直播流快传" FontSize="17" FontWeight="Bold" Foreground="#F8FAFC" TextWrapping="Wrap" />
+                <Border Background="{Binding SyncBadgeBackground}" CornerRadius="999" Padding="10,3" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding SyncBadgeText}" FontSize="11.5" FontWeight="SemiBold" Foreground="White" />
+                </Border>
+              </WrapPanel>
+              <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" Foreground="#38BDF8" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <WrapPanel x:Name="HeaderActionsPanel" Grid.Column="1" Orientation="Horizontal" ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center">
+              <Button Content="导入 history.json" Command="{Binding ImportHistoryJsonCommand}" Padding="11,7" />
+              <Button Content="刷新" Command="{Binding RefreshListCommand}" Padding="11,7" />
+            </WrapPanel>
+          </Grid>
+
+          <Grid x:Name="RemoteSyncGrid" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <TextBox x:Name="RemoteHostInput"
+                     Grid.Column="0"
+                     PlaceholderText="远端同步主机地址（如 http://10.240.0.2:7080；本机开启内嵌 Host 时可留空）"
+                     Text="{Binding RemoteHostUrl}" />
+            <WrapPanel x:Name="RemoteSyncActions" Grid.Column="1" Orientation="Horizontal" ItemSpacing="10" LineSpacing="8" VerticalAlignment="Center">
+              <Button Command="{Binding ToggleRemoteSyncCommand}"
+                      Background="#0284C7"
+                      Foreground="White"
+                      Padding="14,7">
+                <TextBlock Text="连接/断开远端同步" FontSize="12.5" />
+              </Button>
+              <CheckBox Content="自动监听系统剪贴板"
+                        IsChecked="{Binding AutoWatchSystemClipboard}"
+                        VerticalAlignment="Center" />
+            </WrapPanel>
+          </Grid>
+
+          <Expander Header="MPV 播放器路径（保留你自带的 mpv.conf）">
+            <StackPanel Spacing="8" Margin="0,8,0,0">
+              <TextBlock Text="{Binding MpvDetectedHint}" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Grid.Column="0" PlaceholderText="留空自动查找 PATH / 常见目录，或填 mpv.exe 完整路径" Text="{Binding MpvPathInput}" />
+                <Button Grid.Column="1" Content="保存路径" Command="{Binding SaveMpvPathCommand}" Padding="12,6" />
+              </Grid>
+            </StackPanel>
+          </Expander>
+        </StackPanel>
+      </Border>
+
+      <!-- Composer -->
+      <Border Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="14">
+        <StackPanel Spacing="10">
+          <TextBox PlaceholderText="可选备注（例如：某某主播抖音直播、临时命令、局域网链接）"
+                   MaxLength="120"
+                   Text="{Binding DraftNote}" />
+          <TextBox AcceptsReturn="True"
+                   Height="92"
+                   FontFamily="Consolas"
+                   TextWrapping="Wrap"
+                   PlaceholderText="在此粘贴抖音直播 .flv / .m3u8 直链或任意文本…（Ctrl+Enter 快速保存并同步）"
+                   Text="{Binding DraftText}">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Ctrl+Enter" Command="{Binding SaveDraftCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+          <Grid x:Name="ComposerFooterGrid" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <TextBlock x:Name="DraftCharCountLabel" Grid.Column="0" Text="{Binding DraftCharCountText}" FontFamily="Consolas" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" />
+            <WrapPanel x:Name="ComposerButtonsPanel" Grid.Column="1" Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+              <Button Content="清空" Command="{Binding ClearDraftCommand}" Padding="12,7" />
+              <Button Content="粘贴系统剪贴板并保存" Command="{Binding PasteFromSystemClipboardAndSaveCommand}" Padding="12,7" />
+              <Button Content="保存并同步" Command="{Binding SaveDraftCommand}" Background="#0F766E" Foreground="White" FontWeight="SemiBold" Padding="14,7" />
+            </WrapPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Search, Filters & Cleanup -->
+      <Grid x:Name="SearchFilterGrid" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <TextBox x:Name="SearchInput" Grid.Column="0" PlaceholderText="搜索内容或备注..." Text="{Binding SearchQuery}" />
+        <WrapPanel x:Name="FilterControlsPanel" Grid.Column="1" Orientation="Horizontal" ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center">
+          <ComboBox Width="140" ItemsSource="{x:Static vm:ClipboardPageViewModel.FilterOptions}" SelectedItem="{Binding SelectedFilter}" />
+          <Button IsVisible="{Binding HasExpiredItems}"
+                  Content="{Binding CleanExpiredButtonText}"
+                  Command="{Binding CleanExpiredCommand}"
+                  Background="#7F1D1D"
+                  Foreground="White"
+                  Padding="12,7" />
+          <TextBlock Text="{Binding CountSummaryText}" FontSize="12.5" Foreground="#94A3B8" VerticalAlignment="Center" />
+        </WrapPanel>
+      </Grid>
+
+      <!-- History List -->
+      <ItemsControl ItemsSource="{Binding FilteredItems}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ClipboardEntryViewModel">
+            <Border Background="#111827"
+                    BorderBrush="{Binding CardBorderBrush}"
+                    BorderThickness="1.5"
+                    Opacity="{Binding CardOpacity}"
+                    CornerRadius="10"
+                    Padding="13"
+                    Margin="0,0,0,10">
+              <StackPanel Spacing="8">
+                <!-- Metadata Badges -->
+                <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding TimestampText}" FontFamily="Consolas" FontSize="11.5" Foreground="#94A3B8" VerticalAlignment="Center" />
+                  <Border Background="#1E293B" CornerRadius="5" Padding="6,2">
+                    <TextBlock Text="{Binding SourceDevice}" FontSize="11" Foreground="#CBD5E1" />
+                  </Border>
+                  <Border IsVisible="{Binding IsPinned}" Background="#0369A1" CornerRadius="5" Padding="6,2">
+                    <TextBlock Text="置顶" FontSize="11" FontWeight="Bold" Foreground="White" />
+                  </Border>
+                  <Border IsVisible="{Binding IsDouyin}" Background="#9D174D" CornerRadius="5" Padding="6,2">
+                    <TextBlock Text="抖音直播" FontSize="11" FontWeight="Bold" Foreground="White" />
+                  </Border>
+                  <Border IsVisible="{Binding IsNonDouyinMedia}" Background="#6B21A8" CornerRadius="5" Padding="6,2">
+                    <TextBlock Text="视频/直播流" FontSize="11" FontWeight="Bold" Foreground="White" />
+                  </Border>
+                  <Border IsVisible="{Binding HasSpecSummary}" Background="#1E293B" CornerRadius="5" Padding="6,2">
+                    <TextBlock Text="{Binding SpecSummary}" FontFamily="Consolas" FontSize="10.5" Foreground="#7DD3FC" />
+                  </Border>
+                  <Border IsVisible="{Binding HasExpiry}" Background="{Binding ExpiryBackground}" CornerRadius="5" Padding="7,2">
+                    <TextBlock Text="{Binding ExpiryText}" FontSize="11" FontWeight="Bold" Foreground="White" />
+                  </Border>
+                </WrapPanel>
+
+                <!-- Optional Note -->
+                <TextBlock IsVisible="{Binding HasNote}"
+                           Text="{Binding Note, StringFormat='📌 {0}'}"
+                           FontSize="13.5"
+                           FontWeight="Bold"
+                           Foreground="#FDE047"
+                           TextWrapping="Wrap" />
+
+                <!-- Content Preview -->
+                <Border Background="#090F1D" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                  <SelectableTextBlock Text="{Binding Text}"
+                                       FontFamily="Consolas"
+                                       FontSize="12.5"
+                                       Foreground="#DBEAFE"
+                                       TextWrapping="Wrap"
+                                       MaxHeight="130" />
+                </Border>
+
+                <!-- Action Buttons -->
+                <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
+                  <Button IsVisible="{Binding HasUrl}"
+                          Content="▶ MPV 播放"
+                          Command="{Binding PlayMpvCommand}"
+                          Background="#7E22CE"
+                          Foreground="White"
+                          FontWeight="SemiBold"
+                          Padding="10,5" />
+                  <Button Content="复制" Command="{Binding CopyCommand}" Background="#1D4ED8" Foreground="White" Padding="10,5" />
+                  <Button Content="{Binding PinButtonText}" Command="{Binding TogglePinCommand}" Padding="9,5" />
+                  <Button Content="删除" Command="{Binding DeleteCommand}" Background="#7F1D1D" Foreground="#FECACA" Padding="9,5" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

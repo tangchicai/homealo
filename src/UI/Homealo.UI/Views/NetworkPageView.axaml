@@ -1,0 +1,191 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Homealo.UI.ViewModels"
+             x:Class="Homealo.UI.Views.NetworkPageView"
+             x:DataType="vm:NetworkPageViewModel">
+  <ScrollViewer x:Name="RootScroll" Padding="20">
+    <StackPanel Spacing="14" MaxWidth="1040">
+      <!-- Action Banner -->
+      <Border Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="14">
+        <StackPanel Spacing="10">
+          <Grid x:Name="BannerHeaderGrid" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel x:Name="BannerTitlePanel" Grid.Column="0" Spacing="4">
+              <TextBlock Text="多网卡绑定与 sing-box / WireGuard 旁路路由" FontSize="17" FontWeight="Bold" Foreground="#F8FAFC" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding ElevationHint}" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" />
+            </StackPanel>
+            <WrapPanel x:Name="BannerActionsPanel" Grid.Column="1" Orientation="Horizontal" ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center">
+              <Button Content="刷新诊断" Command="{Binding RefreshDiagnosticsCommand}" IsEnabled="{Binding !IsBusy}" Padding="12,7" />
+              <Button Content="应用旁路路由" Command="{Binding ApplyBypassRoutesCommand}" IsEnabled="{Binding !IsBusy}"
+                      Background="#0284C7" Foreground="White" Padding="12,7" />
+              <Button Content="清理托管路由" Command="{Binding CleanupBypassRoutesCommand}" IsEnabled="{Binding !IsBusy}"
+                      Background="#7F1D1D" Foreground="White" Padding="12,7" />
+            </WrapPanel>
+          </Grid>
+
+          <Grid x:Name="BannerStatusGrid" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <TextBlock x:Name="BannerStatusText" Grid.Column="0" Text="{Binding StatusMessage}" FontSize="12.5" Foreground="#38BDF8" TextWrapping="Wrap" />
+            <TextBlock x:Name="BannerManagedCountText" Grid.Column="1" Text="{Binding ManagedRouteCountText}" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Route Diagnoses -->
+      <Border Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="14">
+        <StackPanel Spacing="10">
+          <TextBlock Text="实时路由健康诊断 (GetBestRoute2 / 免提权)" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding Diagnoses}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DiagnosisItemViewModel">
+                <Border Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,8">
+                  <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                      <Border Grid.Column="0" Background="{Binding StatusBackground}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding StatusBadge}" FontSize="11" FontWeight="Bold" Foreground="White" />
+                      </Border>
+                      <TextBlock Grid.Column="1" Text="{Binding TargetLabel}" FontSize="13" FontWeight="SemiBold" Foreground="#F1F5F9"
+                                 TextWrapping="Wrap" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Text="{Binding TargetIp}" FontFamily="Consolas" FontSize="12" Foreground="#E2E8F0"
+                                 VerticalAlignment="Center" />
+                    </Grid>
+                    <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding RouteSummary}" FontFamily="Consolas" FontSize="11" Foreground="#64748B" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <ItemsControl ItemsSource="{Binding Warnings}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Border Background="#451A03" BorderBrush="#B45309" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,0,6">
+                  <TextBlock Text="{Binding}" FontSize="12" Foreground="#FDE68A" TextWrapping="Wrap" />
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- WG Friends / Peers -->
+      <Border Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="14">
+        <StackPanel Spacing="12">
+          <TextBlock Text="WireGuard 好友节点表（防走 sing-box 代理 TUN）" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC" TextWrapping="Wrap" />
+
+          <Grid x:Name="PeerFormGrid" ColumnDefinitions="1.1*,1.2*,1.8*,Auto,Auto" ColumnSpacing="8">
+            <TextBox x:Name="PeerNameInput" Grid.Column="0" PlaceholderText="好友昵称 (如 朋友A)" Text="{Binding NewPeerName}" />
+            <TextBox x:Name="PeerTunnelIpInput" Grid.Column="1" PlaceholderText="WG 内网 IP (10.240.0.3)" Text="{Binding NewPeerTunnelIp}" />
+            <TextBox x:Name="PeerEndpointInput" Grid.Column="2" PlaceholderText="WG 外层 Endpoint IP 或 DDNS 域名" Text="{Binding NewPeerEndpointHost}" />
+            <CheckBox x:Name="PeerBypassCheck" Grid.Column="3" Content="绕过 sing-box" IsChecked="{Binding NewPeerBypassSingBox}" VerticalAlignment="Center" />
+            <Button x:Name="PeerAddButton" Grid.Column="4" Content="添加好友" Command="{Binding AddPeerCommand}" Background="#0F766E" Foreground="White" Padding="12,7" />
+          </Grid>
+
+          <ItemsControl ItemsSource="{Binding WgPeers}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:WgPeerItemViewModel">
+                <Border Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,6">
+                  <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                      <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="SemiBold" Foreground="#F8FAFC"
+                                 VerticalAlignment="Center" TextWrapping="Wrap" />
+                      <Border Grid.Column="1" Background="#1E293B" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding BypassBadge}" FontSize="11" Foreground="#94A3B8" />
+                      </Border>
+                      <Button Grid.Column="2" Content="删除" Command="{Binding RemoveCommand}" Padding="10,4" />
+                    </Grid>
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="4">
+                      <TextBlock Text="{Binding WgTunnelIp}" FontFamily="Consolas" FontSize="12" Foreground="#38BDF8" />
+                      <TextBlock Text="{Binding EndpointDisplay}" FontFamily="Consolas" FontSize="12" Foreground="#E2E8F0" />
+                    </WrapPanel>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Expander Header="从 WireGuard .conf 批量导入 [Peer] 节点">
+            <StackPanel Spacing="8" Margin="0,8,0,0">
+              <TextBox AcceptsReturn="True" Height="90" Text="{Binding WgConfPasteText}" TextWrapping="Wrap"
+                       PlaceholderText="粘贴 [Peer] 段落（含 Endpoint = ... 和 AllowedIPs = 10.240.0.x/32）" />
+              <Button Content="解析并导入节点" Command="{Binding ImportWgConfCommand}" HorizontalAlignment="Left" Padding="12,6" />
+            </StackPanel>
+          </Expander>
+        </StackPanel>
+      </Border>
+
+      <!-- Adapters List -->
+      <Border Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="14">
+        <StackPanel Spacing="10">
+          <TextBlock Text="本机网卡分类与监听绑定（自动排除代理 TUN）" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding Adapters}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:AdapterItemViewModel">
+                <Border Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,6">
+                  <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
+                      <CheckBox Grid.Column="0" IsChecked="{Binding IsSelectedForBind}" IsEnabled="{Binding !IsProxyTun}" VerticalAlignment="Center" />
+                      <Border Grid.Column="1" Background="{Binding BadgeBackground}" CornerRadius="6" Padding="8,4" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding KindBadge}" FontSize="11" FontWeight="Bold" Foreground="White" />
+                      </Border>
+                      <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="#F1F5F9" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Description}" FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                      <WrapPanel Grid.Column="0" Orientation="Horizontal" ItemSpacing="10" LineSpacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding CidrText}" FontFamily="Consolas" FontSize="12" Foreground="#E2E8F0" />
+                        <TextBlock Text="{Binding InterfaceIndexText}" FontSize="11" Foreground="#64748B" />
+                        <TextBlock Text="{Binding GatewayText, StringFormat='GW: {0}'}" FontSize="11" Foreground="#94A3B8" />
+                      </WrapPanel>
+                      <ComboBox Grid.Column="1" MinWidth="122" ItemsSource="{x:Static vm:AdapterItemViewModel.RoleOverrideOptions}"
+                                SelectedItem="{Binding SelectedRoleOverride}" VerticalAlignment="Center" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- sing-box Exclude Snippet & Global Switches -->
+      <Grid x:Name="BottomSettingsGrid" ColumnDefinitions="1.3*,1*" ColumnSpacing="14">
+        <Border x:Name="SingBoxCard" Grid.Column="0" Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="14">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Text="sing-box 永久排除配置片段 (免 UAC)" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"
+                         TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Content="复制 JSON" Command="{Binding CopySingBoxConfigCommand}" Padding="10,5" VerticalAlignment="Center" />
+            </Grid>
+            <TextBox IsReadOnly="True" AcceptsReturn="True" FontFamily="Consolas" FontSize="12"
+                     Height="110" Text="{Binding SingBoxSnippet}" />
+          </StackPanel>
+        </Border>
+
+        <Border x:Name="GlobalSwitchesCard" Grid.Column="1" Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="14">
+          <StackPanel Spacing="10">
+            <TextBlock Text="基础设置与开关" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC" />
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <TextBlock Grid.Column="0" Text="Host 端口:" VerticalAlignment="Center" Foreground="#CBD5E1" />
+              <NumericUpDown Grid.Column="1" Minimum="1024" Maximum="65535" Increment="1" FormatString="0" Value="{Binding HostPort}" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <TextBlock Grid.Column="0" Text="WG 网段:" VerticalAlignment="Center" Foreground="#CBD5E1" />
+              <TextBox Grid.Column="1" Text="{Binding WgCidrsText}" />
+            </Grid>
+            <CheckBox IsChecked="{Binding InjectOverlayWgSubnetRoutes}">
+              <TextBlock Text="同时校验 WG 内网段路由 (防 sing-box 吞内网)" TextWrapping="Wrap" />
+            </CheckBox>
+            <CheckBox IsChecked="{Binding CleanupRoutesOnExit}">
+              <TextBlock Text="退出程序时自动清理托管旁路路由" TextWrapping="Wrap" />
+            </CheckBox>
+            <CheckBox IsChecked="{Binding EnableFfmpegThumbnailExtraction}">
+              <TextBlock Text="视频库启用本地 ffmpeg 离线抽帧缓存" TextWrapping="Wrap" />
+            </CheckBox>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

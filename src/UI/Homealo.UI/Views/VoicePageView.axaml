@@ -1,0 +1,254 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Homealo.UI.ViewModels"
+             xmlns:voice="using:Homealo.UI.Controls.Voice"
+             xmlns:voiceModels="using:Homealo.Voice"
+             x:Class="Homealo.UI.Views.VoicePageView"
+             x:DataType="vm:VoicePageViewModel">
+  <ScrollViewer x:Name="RootScroll" Padding="18" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="12" MaxWidth="1080">
+      <!-- Top Header & WG Route Health -->
+      <Border Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="14">
+        <StackPanel Spacing="10">
+          <Grid x:Name="HeaderGrid" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <StackPanel x:Name="HeaderTitlePanel" Grid.Column="0" Spacing="4">
+              <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4">
+                <TextBlock Text="全 C# 点对点内网语音（UDP + Opus + WebRTC APM）" FontSize="16.5" FontWeight="Bold" Foreground="#F8FAFC" TextWrapping="Wrap" />
+                <Border Background="{Binding ConnectionBadgeBackground}" CornerRadius="999" Padding="10,3" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding ConnectionBadgeText}" FontSize="11.5" FontWeight="Bold" Foreground="White" />
+                </Border>
+              </WrapPanel>
+              <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#38BDF8" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <WrapPanel x:Name="HeaderRoutePanel" Grid.Column="1" Orientation="Horizontal" ItemSpacing="6" LineSpacing="6" VerticalAlignment="Center">
+              <Button Command="{Binding RefreshRouteHealthCommand}" Padding="0" Background="Transparent" BorderThickness="0">
+                <Border Background="{Binding RouteHealthBackground}" CornerRadius="999" Padding="10,4">
+                  <TextBlock Text="{Binding RouteHealthBadge}" FontSize="11.5" Foreground="White" />
+                </Border>
+              </Button>
+              <Button Content="修复/配置路由" Command="{Binding OpenNetworkPageCommand}" Padding="10,5" FontSize="11.5" />
+            </WrapPanel>
+          </Grid>
+
+          <!-- Room Join Form -->
+          <Grid x:Name="JoinFormGrid" ColumnDefinitions="1.4*,0.9*,0.8*,0.8*,Auto,Auto" ColumnSpacing="8">
+            <TextBox x:Name="SignalingUrlInput" Grid.Column="0" PlaceholderText="信令主机 (如 http://10.240.0.2:7080 或留空自动用本机 Host)" Text="{Binding SignalingHostUrl}" />
+            <TextBox x:Name="RoomNameInput" Grid.Column="1" PlaceholderText="房间名" Text="{Binding RoomName}" />
+            <TextBox x:Name="DisplayNameInput" Grid.Column="2" PlaceholderText="我的昵称" Text="{Binding DisplayName}" />
+            <TextBox x:Name="RoomPskInput" Grid.Column="3" PlaceholderText="可选 LAN 加密口令 (WG可留空)" PasswordChar="•" Text="{Binding RoomPsk}" />
+            <Button x:Name="RefreshRoomsButton" Grid.Column="4" Content="刷新房间" Command="{Binding RefreshRoomsCommand}" HorizontalContentAlignment="Center" Padding="10,7" />
+            <Button x:Name="JoinLeaveButton"
+                    Grid.Column="5"
+                    Content="{Binding JoinLeaveButtonText}"
+                    Command="{Binding ToggleJoinRoomCommand}"
+                    IsEnabled="{Binding !IsBusy}"
+                    HorizontalContentAlignment="Center"
+                    Background="#0284C7"
+                    Foreground="White"
+                    FontWeight="SemiBold"
+                    Padding="14,7" />
+          </Grid>
+
+          <!-- Active Rooms Quick Picker -->
+          <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6" IsVisible="{Binding ActiveRooms.Count}">
+            <TextBlock Text="活跃房间:" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{Binding ActiveRooms}" SelectedItem="{Binding SelectedQuickRoom}" MinWidth="200">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="voiceModels:VoiceRoomSummaryDto">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{Binding RoomId}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Users, StringFormat='({0} 人在线)'}" Foreground="#94A3B8" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Call Controls: Mute / Deafen / PTT Hold / VAD Threshold / Master Volume -->
+      <Border Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="14">
+        <StackPanel Spacing="10">
+          <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+            <Button Content="{Binding MicMuteButtonText}" Command="{Binding ToggleMicMuteCommand}" Padding="12,7" />
+            <Button Content="{Binding DeafenButtonText}" Command="{Binding ToggleDeafenCommand}" Padding="12,7" />
+            <Button x:Name="BtnHoldPtt"
+                    Content="🎙️ 按住说话 (PTT)"
+                    Background="#0F766E"
+                    Foreground="White"
+                    FontWeight="SemiBold"
+                    Padding="14,7" />
+            <CheckBox IsChecked="{Binding UsePushToTalk}" VerticalAlignment="Center">
+              <TextBlock Text="按键说话模式 (PTT，取消则为 VAD 250ms 语音激活)" TextWrapping="Wrap" />
+            </CheckBox>
+            <ComboBox ItemsSource="{x:Static vm:VoicePageViewModel.PttBindings}"
+                      SelectedItem="{Binding SelectedPttBinding}"
+                      IsEnabled="{Binding UsePushToTalk}"
+                      Width="136" />
+          </WrapPanel>
+
+          <TextBlock Text="{Binding PttStatusHint}" FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
+
+          <Grid x:Name="SlidersGrid" ColumnDefinitions="*,*" ColumnSpacing="20">
+            <StackPanel x:Name="VadSliderPanel" Grid.Column="0" Spacing="4">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <TextBlock Text="VAD 语音激活门限（含 250ms 尾音保持）" FontSize="12" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="1" Text="{Binding VadThresholdText}" FontFamily="Consolas" FontSize="12" Foreground="#F59E0B" />
+              </Grid>
+              <Slider Minimum="-65" Maximum="-15" Value="{Binding VadThresholdDb}" />
+            </StackPanel>
+
+            <StackPanel x:Name="MasterVolPanel" Grid.Column="1" Spacing="4">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <TextBlock Text="总输出音量（0%–200% · Tanh 软限幅防爆音）" FontSize="12" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="1" Text="{Binding MasterVolumeText}" FontFamily="Consolas" FontSize="12" Foreground="#38BDF8" />
+              </Grid>
+              <Slider Minimum="0" Maximum="200" Value="{Binding MasterVolumePercent}" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Live Skia Microphone Level + RTT / 2s Loss / Jitter Monitor -->
+      <voice:VoiceMetricsSkiaView Height="168"
+                                  VoiceService="{Binding VoiceService}"
+                                  VadThresholdDb="{Binding VadThresholdDb}" />
+
+      <!-- Room Members -->
+      <Border Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="14">
+        <StackPanel Spacing="10">
+          <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="4">
+            <TextBlock Text="房间成员（Full-Mesh P2P 直连 · 1.5s 超时自动无缝切换 Host 中继）" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC" TextWrapping="Wrap" />
+            <TextBlock Text="⚠️ 检测到成员路由误走 sing-box" IsVisible="{Binding AnyPeerHijacked}" FontSize="12" Foreground="#F87171" FontWeight="Bold" />
+          </WrapPanel>
+
+          <Border IsVisible="{Binding !HasPeers}" Background="#0B1120" CornerRadius="8" Padding="14">
+            <TextBlock Text="当前房间暂无其他成员；让好友填写相同房间名并连接到同一 Host 即可自动 Full-Mesh 组网通话。"
+                       FontSize="12.5" Foreground="#94A3B8" TextWrapping="Wrap" />
+          </Border>
+
+          <ItemsControl ItemsSource="{Binding Peers}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:VoicePeerCardViewModel">
+                <Border Background="#0B1120"
+                        BorderBrush="{Binding CardBorderBrush}"
+                        BorderThickness="1.5"
+                        CornerRadius="10"
+                        Padding="12"
+                        Margin="0,0,0,8">
+                  <StackPanel Spacing="8">
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="4">
+                      <TextBlock Text="{Binding Name}" FontSize="14.5" FontWeight="Bold" Foreground="#F8FAFC" VerticalAlignment="Center" />
+                      <Border Background="{Binding TransportBadgeBackground}" CornerRadius="999" Padding="8,2">
+                        <TextBlock Text="{Binding TransportBadge}" FontSize="11" Foreground="White" FontWeight="SemiBold" />
+                      </Border>
+                      <Border Background="{Binding RouteBadgeBackground}" CornerRadius="999" Padding="8,2">
+                        <TextBlock Text="{Binding RouteBadge}" FontSize="11" Foreground="#E2E8F0" />
+                      </Border>
+                      <Border IsVisible="{Binding HasCodecBadge}" Background="{Binding CodecBadgeBackground}" CornerRadius="999" Padding="8,2">
+                        <TextBlock Text="{Binding CodecBadge}" FontFamily="Consolas" FontSize="11" Foreground="White" FontWeight="SemiBold" />
+                      </Border>
+                      <Border IsVisible="{Binding IsRemoteMuted}" Background="#475569" CornerRadius="999" Padding="7,2">
+                        <TextBlock Text="对方已闭麦" FontSize="10.5" Foreground="White" />
+                      </Border>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding MetricsSummary}" FontFamily="Consolas" FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                      <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBlock Text="独立音量" FontSize="11" Foreground="#94A3B8" />
+                          <TextBlock Grid.Column="1" Text="{Binding VolumeText}" FontFamily="Consolas" FontSize="11.5" Foreground="#38BDF8" />
+                        </Grid>
+                        <Slider Minimum="0" Maximum="200" Value="{Binding VolumePercent}" />
+                      </StackPanel>
+
+                      <Button Grid.Column="1"
+                              Content="{Binding MuteButtonText}"
+                              Command="{Binding ToggleLocalMuteCommand}"
+                              VerticalAlignment="Center"
+                              Padding="10,6" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- WebRTC APM / Audio Devices / Tray Settings -->
+      <Expander Header="音频设备、WebRTC APM（AEC/NS/AGC）与后台托盘设置" IsExpanded="True">
+        <Border Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,6,0,0">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{Binding AudioEngineBadge}" FontSize="12" Foreground="#38BDF8" TextWrapping="Wrap" />
+
+            <WrapPanel Orientation="Horizontal" ItemSpacing="14" LineSpacing="8">
+              <CheckBox Content="回声消除 (AEC · 外放不回声)" IsChecked="{Binding EnableAec}" />
+              <CheckBox Content="噪声抑制 (WebRTC NS)" IsChecked="{Binding EnableNs}" />
+              <CheckBox Content="自动增益 (AGC)" IsChecked="{Binding EnableAgc}" />
+              <CheckBox IsChecked="{Binding EnablePostAecDenoiser}">
+                <TextBlock Text="后置稳态降噪 (严格位于 AEC 之后)" TextWrapping="Wrap" />
+              </CheckBox>
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Text="降噪强度:" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{x:Static vm:VoicePageViewModel.NsLevelChoices}" SelectedItem="{Binding SelectedNsLevel}" Width="136" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Text="音质档位:" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{x:Static vm:VoicePageViewModel.BitrateChoices}" SelectedItem="{Binding SelectedBitrate}" MinWidth="220" MaxWidth="290">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:IntChoiceItem">
+                      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <Button Content="🎵 一键 24-bit 立体声无损 (戴耳机)"
+                      Command="{Binding ApplyHiFiLosslessPresetCommand}"
+                      Background="#7E22CE"
+                      Foreground="White"
+                      FontWeight="SemiBold"
+                      Padding="11,6" />
+            </WrapPanel>
+
+            <Grid x:Name="AudioDevicesGrid" ColumnDefinitions="*,*,Auto" ColumnSpacing="10">
+              <StackPanel x:Name="CaptureDevicePanel" Grid.Column="0" Spacing="4">
+                <TextBlock Text="输入麦克风 (SoundFlow)" FontSize="11.5" Foreground="#94A3B8" />
+                <ComboBox ItemsSource="{Binding CaptureDevices}"
+                          SelectedItem="{Binding SelectedCaptureDevice}"
+                          HorizontalAlignment="Stretch"
+                          MaxDropDownHeight="260">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="voiceModels:AudioDeviceOption">
+                      <TextBlock Text="{Binding DisplayLabel}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel x:Name="PlaybackDevicePanel" Grid.Column="1" Spacing="4">
+                <TextBlock Text="输出播放设备 (SoundFlow)" FontSize="11.5" Foreground="#94A3B8" />
+                <ComboBox ItemsSource="{Binding PlaybackDevices}"
+                          SelectedItem="{Binding SelectedPlaybackDevice}"
+                          HorizontalAlignment="Stretch"
+                          MaxDropDownHeight="260">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="voiceModels:AudioDeviceOption">
+                      <TextBlock Text="{Binding DisplayLabel}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <Button x:Name="RefreshDevicesButton" Grid.Column="2" Content="刷新设备" Command="{Binding RefreshAudioDevicesCommand}" VerticalAlignment="Bottom" Padding="12,7" />
+            </Grid>
+
+            <CheckBox IsVisible="{Binding IsDesktopTraySupported}" IsChecked="{Binding MinimizeToTrayOnClose}">
+              <TextBlock Text="关闭主窗口时最小化到系统托盘（保持后台语音通话与内嵌 Host 常驻）" TextWrapping="Wrap" />
+            </CheckBox>
+          </StackPanel>
+        </Border>
+      </Expander>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,422 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Homealo.UI.ViewModels"
+             xmlns:games="using:Homealo.UI.Controls.Games"
+             x:Class="Homealo.UI.Views.GamesPageView"
+             x:DataType="vm:GamesPageViewModel">
+  <ScrollViewer x:Name="RootScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled">
+    <Grid x:Name="RootGrid" RowDefinitions="Auto,*" Margin="14" RowSpacing="10">
+
+      <!-- Games Hub Plugin Strip + Mode Switcher -->
+      <Border Grid.Row="0" Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="12,10">
+        <StackPanel Spacing="8">
+          <Grid x:Name="HubHeaderGrid" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <WrapPanel x:Name="GamesTilesPanel" Grid.Column="0" Orientation="Horizontal" ItemSpacing="8" LineSpacing="6" VerticalAlignment="Center">
+              <ItemsControl ItemsSource="{Binding RegisteredGames}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:GameModuleTileViewModel">
+                    <Border Background="{Binding Background}" BorderBrush="{Binding BorderBrush}" BorderThickness="1.5" CornerRadius="8" Padding="10,6">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Icon}" FontSize="18" VerticalAlignment="Center" />
+                        <StackPanel>
+                          <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC" />
+                          <TextBlock Text="{Binding Subtitle}" FontSize="10.5" Foreground="#94A3B8" />
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <Border x:Name="PluginExtBadge" Background="#0B1224" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="8" Padding="10,6" VerticalAlignment="Center">
+                <TextBlock Text="🧩 插件扩展口 IMiniGameModule 就绪" FontSize="11.5" Foreground="#64748B" />
+              </Border>
+            </WrapPanel>
+
+            <WrapPanel x:Name="ModeSelectPanel" Grid.Column="1" Orientation="Horizontal" ItemSpacing="8" LineSpacing="6" VerticalAlignment="Center">
+              <ComboBox MinWidth="156" ItemsSource="{x:Static vm:GamesPageViewModel.PlayKindOptions}" SelectedItem="{Binding SelectedPlayKind}" />
+              <ComboBox MinWidth="118" ItemsSource="{x:Static vm:GamesPageViewModel.ModeOptions}" SelectedItem="{Binding SelectedRuleMode}" />
+              <Border Background="{Binding TurnBadgeBg}" CornerRadius="999" Padding="12,5" VerticalAlignment="Center">
+                <TextBlock Text="{Binding TurnBadgeText}" FontSize="12" FontWeight="Bold" Foreground="White" />
+              </Border>
+            </WrapPanel>
+          </Grid>
+
+          <!-- Single-Player AI Difficulty Bar -->
+          <Grid x:Name="SinglePlayerBarGrid" IsVisible="{Binding IsSinglePlayerMode}" ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="10">
+            <ComboBox x:Name="HumanSideCombo" Grid.Column="0" MinWidth="110" ItemsSource="{x:Static vm:GamesPageViewModel.SideOptions}" SelectedItem="{Binding SelectedHumanSide}" />
+            <StackPanel x:Name="OpponentLevelPanel" Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <TextBlock Text="对手难度:" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" />
+              <Button Content="-" Command="{Binding DecreaseLevelCommand}" Padding="8,3" />
+              <Border Background="#1E293B" CornerRadius="6" Padding="9,4" VerticalAlignment="Center">
+                <TextBlock Text="{Binding OpponentLevelLabel}" FontFamily="Consolas" FontSize="12" FontWeight="Bold" Foreground="#F8FAFC" />
+              </Border>
+              <Button Content="+" Command="{Binding IncreaseLevelCommand}" Padding="8,3" />
+            </StackPanel>
+
+            <Slider x:Name="OpponentSlider" Grid.Column="2" Minimum="1" Maximum="10" Value="{Binding OpponentAiLevel}" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" />
+
+            <Border x:Name="AssistLevelBadge" Grid.Column="3" Background="#1E3A5F" BorderBrush="#0284C7" BorderThickness="1" CornerRadius="6" Padding="9,4" VerticalAlignment="Center">
+              <TextBlock Text="{Binding AssistLevelLabel}" FontSize="11.5" FontWeight="SemiBold" Foreground="#7DD3FC" />
+            </Border>
+
+            <CheckBox x:Name="AutoAssistCheck" Grid.Column="4" Content="自动辅助" IsChecked="{Binding AutoAssistEnabled}" VerticalAlignment="Center" />
+          </Grid>
+
+          <!-- Authoritative WG Multiplayer Bar -->
+          <StackPanel IsVisible="{Binding IsOnlineMode}" Spacing="8">
+            <Grid x:Name="OnlineBarGrid" ColumnDefinitions="*,140,120,105,Auto" ColumnSpacing="8">
+              <TextBox x:Name="OnlineHostInput" Grid.Column="0" PlaceholderText="Host 地址（如 http://10.240.0.2:7080）" Text="{Binding OnlineHostUrl}" />
+              <TextBox x:Name="OnlineRoomInput" Grid.Column="1" PlaceholderText="房间名" Text="{Binding OnlineRoomId}" />
+              <TextBox x:Name="OnlineNameInput" Grid.Column="2" PlaceholderText="昵称" Text="{Binding OnlinePlayerName}" />
+              <ComboBox x:Name="OnlineRoleCombo" Grid.Column="3" ItemsSource="{x:Static vm:GamesPageViewModel.OnlineRoleOptions}" SelectedItem="{Binding SelectedOnlineRole}" HorizontalAlignment="Stretch" />
+              <Button x:Name="OnlineConnectBtn" Grid.Column="4" Content="{Binding OnlineConnectButtonText}" Command="{Binding ToggleOnlineConnectCommand}" Background="#0284C7" Foreground="White" FontWeight="SemiBold" HorizontalContentAlignment="Center" Padding="14,7" />
+            </Grid>
+
+            <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+              <Border Background="{Binding OnlineBadgeBg}" CornerRadius="999" Padding="10,3">
+                <TextBlock Text="{Binding OnlineBadgeText}" FontSize="11.5" FontWeight="SemiBold" Foreground="White" />
+              </Border>
+              <TextBlock Text="{Binding OnlineSeatsSummary}" FontFamily="Consolas" FontSize="12" Foreground="#CBD5E1" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <Border Background="#064E3B" BorderBrush="#10B981" BorderThickness="1" CornerRadius="6" Padding="8,2">
+                <TextBlock Text="🛡️ 权威防作弊：暗子 truth 仅存 Host 内存" FontSize="11" Foreground="#A7F3D0" TextWrapping="Wrap" />
+              </Border>
+            </WrapPanel>
+
+            <!-- Incoming Undo Negotiation Banner -->
+            <Border IsVisible="{Binding HasIncomingUndoRequest}" Background="#451A03" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="8" Padding="10,7">
+              <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                <TextBlock Text="{Binding IncomingUndoText}" FontSize="12.5" FontWeight="Bold" Foreground="#FEF08A" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <Button Content="同意悔棋" Command="{Binding AcceptIncomingUndoCommand}" Background="#15803D" Foreground="White" Padding="10,4" />
+                <Button Content="拒绝" Command="{Binding RejectIncomingUndoCommand}" Background="#991B1B" Foreground="White" Padding="10,4" />
+              </WrapPanel>
+            </Border>
+          </StackPanel>
+
+          <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" Foreground="#38BDF8" TextWrapping="Wrap" />
+
+          <!-- FullBlind Self-Exposed King Alarm -->
+          <Border IsVisible="{Binding HasSelfExposedAlert}" Background="#7F1D1D" BorderBrush="#F59E0B" BorderThickness="1.5" CornerRadius="8" Padding="10,6">
+            <TextBlock Text="{Binding SelfExposedAlertText}" FontSize="12.5" FontWeight="Bold" Foreground="#FEF08A" TextWrapping="Wrap" />
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- Main Arena: Board + Side Analysis/History/Review/Saves -->
+      <Grid x:Name="ArenaGrid" Grid.Row="1" ColumnDefinitions="*,390" ColumnSpacing="12">
+
+        <!-- Left Column: Player Bars + Responsive Skia Board + Actions -->
+        <Grid x:Name="BoardColumn" Grid.Column="0" RowDefinitions="Auto,*,Auto" RowSpacing="8">
+
+          <!-- Top Player Bar -->
+          <Border Grid.Row="0" Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="10" Padding="10,6">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+              <Border Grid.Column="0" Width="30" Height="30" CornerRadius="999" Background="{Binding TopAvatarBg}">
+                <TextBlock Text="{Binding TopAvatarText}" FontSize="14.5" FontWeight="Bold" Foreground="#FEF3C7" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{Binding TopPlayerName}" FontSize="13" FontWeight="Bold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding TopPlayerSub}" FontFamily="Consolas" FontSize="10.5" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <Border Grid.Column="2" Background="#1E293B" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
+                <TextBlock Text="{Binding TopPlayerBadge}" FontSize="11" Foreground="#CBD5E1" />
+              </Border>
+            </Grid>
+          </Border>
+
+          <!-- Skia Xiangqi Board -->
+          <Border Grid.Row="1" Background="#0B1120" BorderBrush="#334155" BorderThickness="1" CornerRadius="12" Padding="6">
+            <games:XiangqiBoardSkiaView x:Name="XiangqiBoard"
+                                         MinHeight="340"
+                                         HorizontalAlignment="Stretch"
+                                         VerticalAlignment="Stretch"
+                                         Snapshot="{Binding BoardSnapshot}"
+                                         SquareClickCommand="{Binding SquareClickedCommand}" />
+          </Border>
+
+          <!-- Bottom Player Bar + Action Toolbar -->
+          <Border Grid.Row="2" Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="10" Padding="10,7">
+            <Grid x:Name="BottomPlayerGrid" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <Grid x:Name="BottomPlayerIdentity" Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <Border Grid.Column="0" Width="30" Height="30" CornerRadius="999" Background="{Binding BottomAvatarBg}">
+                  <TextBlock Text="{Binding BottomAvatarText}" FontSize="14.5" FontWeight="Bold" Foreground="#FEF3C7" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding BottomPlayerName}" FontSize="13" FontWeight="Bold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding BottomPlayerSub}" FontFamily="Consolas" FontSize="10.5" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Grid>
+
+              <WrapPanel x:Name="BoardActionsPanel" Grid.Column="1" Orientation="Horizontal" ItemSpacing="5" LineSpacing="6" VerticalAlignment="Center">
+                <Button Content="新局" Command="{Binding NewGameCommand}" Padding="9,5" FontSize="12" />
+                <Button Content="翻转" Command="{Binding FlipBoardCommand}" Padding="9,5" FontSize="12" />
+                <Button Content="悔棋" Command="{Binding UndoMoveCommand}" Padding="9,5" FontSize="12" />
+                <Button Content="高一档提示" Command="{Binding RequestHintCommand}" Background="#B45309" Foreground="White" FontWeight="SemiBold" Padding="9,5" FontSize="12" />
+                <Button Content="存档" Command="{Binding SaveCurrentGameCommand}" Background="#0F766E" Foreground="White" Padding="9,5" FontSize="12" />
+                <Button Content="认输" Command="{Binding ResignCommand}" Background="#7F1D1D" Foreground="#FECACA" Padding="9,5" FontSize="12" />
+              </WrapPanel>
+            </Grid>
+          </Border>
+        </Grid>
+
+        <!-- Right Column: 4-Tab Panel (AI Assist / History / Review / Saves) -->
+        <Border x:Name="RightTabsCard" Grid.Column="1" Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="12">
+          <Grid RowDefinitions="Auto,*" RowSpacing="10">
+
+            <!-- Tab Bar -->
+            <UniformGrid Grid.Row="0" Columns="4">
+              <Button Content="AI 辅助" Command="{Binding SelectTabCommand}" CommandParameter="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="4,6" Margin="0,0,3,0" FontSize="11.5" />
+              <Button Content="着法记录" Command="{Binding SelectTabCommand}" CommandParameter="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="4,6" Margin="2,0" FontSize="11.5" />
+              <Button Content="整局复盘" Command="{Binding SelectTabCommand}" CommandParameter="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="4,6" Margin="2,0" FontSize="11.5" />
+              <Button Content="棋局存档" Command="{Binding SelectTabCommand}" CommandParameter="3" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="4,6" Margin="3,0,0,0" FontSize="11.5" />
+            </UniformGrid>
+
+            <!-- Tab 0: AI Assist + Unrevealed Piece Pool -->
+            <ScrollViewer Grid.Row="1" IsVisible="{Binding IsAssistTabActive}">
+              <StackPanel Spacing="12">
+                <!-- Win-Rate Bar + Sparkline -->
+                <Border Background="#0B1224" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="10" Padding="12">
+                  <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <TextBlock Grid.Column="0" Text="{Binding RedWinRateText, StringFormat='红 {0}'}" FontFamily="Consolas" FontSize="13" FontWeight="Bold" Foreground="#F87171" />
+                      <Border Grid.Column="1" HorizontalAlignment="Center" Background="#1E293B" CornerRadius="999" Padding="9,2">
+                        <TextBlock Text="{Binding AdvantageTagText}" FontSize="11.5" FontWeight="Bold" Foreground="#FDE047" />
+                      </Border>
+                      <TextBlock Grid.Column="2" Text="{Binding BlackWinRateText, StringFormat='黑 {0}'}" FontFamily="Consolas" FontSize="13" FontWeight="Bold" Foreground="#CBD5E1" />
+                    </Grid>
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding RedWinRatePercent}" Height="7" Foreground="#DC2626" Background="#334155" />
+                    <games:WinRateSparkSkiaView Height="62" Points="{Binding LiveWinRatePoints}" />
+                    <TextBlock Text="{Binding AssistDetailNote}" FontFamily="Consolas" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+
+                <!-- Candidate Moves -->
+                <StackPanel Spacing="6">
+                  <TextBlock Text="高一档候选着法（点击预览箭头 / 一键走子）" FontSize="12.5" FontWeight="Bold" Foreground="#E2E8F0" TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding CandidateMoves}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:XiangqiCandidateRowViewModel">
+                        <Border Background="#0B1224" BorderBrush="{Binding RowBorder}" BorderThickness="1" CornerRadius="8" Padding="9,7" Margin="0,0,0,6">
+                          <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="6">
+                            <Border Grid.Column="0" Background="#1E293B" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Rank}" FontFamily="Consolas" FontSize="11" FontWeight="Bold" Foreground="#FDE047" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Label}" FontSize="12.5" FontWeight="Bold" Foreground="#F8FAFC" />
+                              <TextBlock IsVisible="{Binding HasCapture}" Text="{Binding CaptureText}" FontSize="10.5" Foreground="#FB923C" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Text="{Binding WinPercentText}" FontFamily="Consolas" FontSize="12" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center" />
+                            <Button Grid.Column="3" Content="箭头" Command="{Binding PreviewCommand}" Padding="7,3" FontSize="11" />
+                            <Button Grid.Column="4" Content="走" Command="{Binding ApplyCommand}" Background="#0F766E" Foreground="White" Padding="8,3" FontSize="11" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <!-- Spoiler-Masked PV Continuation -->
+                <StackPanel Spacing="5">
+                  <TextBlock Text="后续走势推演（盲棋已防剧透遮蔽）" FontSize="12.5" FontWeight="Bold" Foreground="#E2E8F0" TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding PvSteps}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:XiangqiPvRowViewModel">
+                        <Border Background="#0B1224" CornerRadius="6" Padding="8,5" Margin="0,0,0,4">
+                          <WrapPanel Orientation="Horizontal" ItemSpacing="7" LineSpacing="3">
+                            <Border Background="{Binding SideBackground}" CornerRadius="4" Padding="5,1">
+                              <TextBlock Text="{Binding SideText}" FontSize="10.5" FontWeight="Bold" Foreground="White" />
+                            </Border>
+                            <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="SemiBold" Foreground="#F8FAFC" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Coord}" FontFamily="Consolas" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
+                            <TextBlock IsVisible="{Binding HasCapture}" Text="{Binding CaptureText}" FontSize="11" Foreground="#FB923C" VerticalAlignment="Center" />
+                            <Border IsVisible="{Binding IsCheck}" Background="#B91C1C" CornerRadius="4" Padding="4,1">
+                              <TextBlock Text="将" FontSize="10" FontWeight="Bold" Foreground="White" />
+                            </Border>
+                          </WrapPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <!-- Unrevealed Piece Pool -->
+                <Border Background="#0B1224" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="10" Padding="11">
+                  <StackPanel Spacing="7">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding PoolSectionTitle}" FontSize="12.5" FontWeight="Bold" Foreground="#F8FAFC" />
+                      <TextBlock Grid.Column="1" Text="{Binding PoolSectionSub}" FontSize="10.5" Foreground="#64748B" VerticalAlignment="Center" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding RedPoolChips}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:XiangqiPoolChipViewModel">
+                          <Border Background="{Binding Background}" CornerRadius="5" Padding="7,2" Margin="0,0,5,5">
+                            <TextBlock Text="{Binding Text}" FontFamily="Consolas" FontSize="11.5" FontWeight="Bold" Foreground="{Binding Foreground}" />
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding BlackPoolChips}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:XiangqiPoolChipViewModel">
+                          <Border Background="{Binding Background}" CornerRadius="5" Padding="7,2" Margin="0,0,5,5">
+                            <TextBlock Text="{Binding Text}" FontFamily="Consolas" FontSize="11.5" FontWeight="Bold" Foreground="{Binding Foreground}" />
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+
+            <!-- Tab 1: Move History + Step Review -->
+            <Grid Grid.Row="1" IsVisible="{Binding IsHistoryTabActive}" RowDefinitions="Auto,*" RowSpacing="8">
+              <Border Grid.Row="0" IsVisible="{Binding IsReviewingHistory}" Background="#451A03" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="8" Padding="9,7">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="5">
+                  <TextBlock Grid.Column="0" Text="{Binding ReviewBannerText}" FontSize="12" FontWeight="Bold" Foreground="#FEF08A" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Content="‹" Command="{Binding StepReviewBackCommand}" Padding="8,3" />
+                  <Button Grid.Column="2" Content="›" Command="{Binding StepReviewForwardCommand}" Padding="8,3" />
+                  <Button Grid.Column="3" Content="返回对局" Command="{Binding ExitReviewModeCommand}" Background="#0284C7" Foreground="White" Padding="8,3" FontSize="11" />
+                </Grid>
+              </Border>
+
+              <ScrollViewer Grid.Row="1">
+                <ItemsControl ItemsSource="{Binding MoveHistoryRows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:XiangqiMoveHistoryRowViewModel">
+                      <Button Command="{Binding JumpCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="{Binding RowBg}" Padding="8,6" Margin="0,0,0,5">
+                        <Grid ColumnDefinitions="28,Auto,*,Auto" ColumnSpacing="7">
+                          <TextBlock Grid.Column="0" Text="{Binding PlyIndex}" FontFamily="Consolas" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" />
+                          <Border Grid.Column="1" Background="{Binding SideBg}" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding SideText}" FontSize="10.5" FontWeight="Bold" Foreground="White" />
+                          </Border>
+                          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Label}" FontSize="12.5" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                            <TextBlock IsVisible="{Binding HasCapture}" Text="{Binding CaptureText}" FontSize="11" Foreground="#FB923C" />
+                          </StackPanel>
+                          <Border Grid.Column="3" IsVisible="{Binding HasBadge}" Background="{Binding BadgeBg}" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding BadgeText}" FontSize="10" FontWeight="Bold" Foreground="White" />
+                          </Border>
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Grid>
+
+            <!-- Tab 2: Full-Game Review & Grading -->
+            <ScrollViewer Grid.Row="1" IsVisible="{Binding IsReviewTabActive}">
+              <StackPanel Spacing="10">
+                <Button Content="{Binding AnalysisButtonText}"
+                        IsEnabled="{Binding !IsAnalyzingGame}"
+                        Command="{Binding AnalyzeFullGameCommand}"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Background="#0284C7"
+                        Foreground="White"
+                        FontWeight="Bold"
+                        Padding="12,8" />
+
+                <TextBlock IsVisible="{Binding IsAnalyzingGame}" Text="{Binding AnalysisProgressText}" FontFamily="Consolas" FontSize="12" Foreground="#FDE047" />
+
+                <StackPanel IsVisible="{Binding HasAnalysisSummary}" Spacing="10">
+                  <UniformGrid Columns="4">
+                    <Border Background="#0B1224" CornerRadius="8" Padding="8" Margin="0,0,4,0">
+                      <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding AnalysisTotalText}" FontFamily="Consolas" FontSize="16" FontWeight="Bold" Foreground="#F8FAFC" HorizontalAlignment="Center" />
+                        <TextBlock Text="总手数" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                      </StackPanel>
+                    </Border>
+                    <Border Background="#0B1224" CornerRadius="8" Padding="8" Margin="2,0">
+                      <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding AnalysisAccuracyText}" FontFamily="Consolas" FontSize="16" FontWeight="Bold" Foreground="#4ADE80" HorizontalAlignment="Center" />
+                        <TextBlock Text="稳健率" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                      </StackPanel>
+                    </Border>
+                    <Border Background="#0B1224" CornerRadius="8" Padding="8" Margin="2,0">
+                      <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding AnalysisInaccText}" FontFamily="Consolas" FontSize="16" FontWeight="Bold" Foreground="#FBBF24" HorizontalAlignment="Center" />
+                        <TextBlock Text="失误" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                      </StackPanel>
+                    </Border>
+                    <Border Background="#0B1224" CornerRadius="8" Padding="8" Margin="4,0,0,0">
+                      <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding AnalysisBlunderText}" FontFamily="Consolas" FontSize="16" FontWeight="Bold" Foreground="#F87171" HorizontalAlignment="Center" />
+                        <TextBlock Text="漏着" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                      </StackPanel>
+                    </Border>
+                  </UniformGrid>
+
+                  <TextBlock Text="{Binding AnalysisBreakdownText}" FontFamily="Consolas" FontSize="11.5" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                  <games:WinRateSparkSkiaView Height="96" Points="{Binding AnalysisWinRatePoints}" />
+
+                  <ItemsControl ItemsSource="{Binding ReviewPlyRows}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:XiangqiReviewPlyViewModel">
+                        <Button Command="{Binding JumpCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="#0B1224" Padding="8,6" Margin="0,0,0,5">
+                          <Grid ColumnDefinitions="26,Auto,*,Auto,38" ColumnSpacing="6">
+                            <TextBlock Grid.Column="0" Text="{Binding PlyIndex}" FontFamily="Consolas" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" />
+                            <Border Grid.Column="1" Background="{Binding SideBg}" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding SideText}" FontSize="10.5" FontWeight="Bold" Foreground="White" />
+                            </Border>
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding MoveLabel}" FontSize="12" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                              <TextBlock IsVisible="{Binding HasSuggestion}" Text="{Binding SuggestionText}" FontSize="10.5" Foreground="#FBBF24" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Border Grid.Column="3" Background="{Binding GradeBg}" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding GradeLabel}" FontSize="10.5" FontWeight="Bold" Foreground="White" />
+                            </Border>
+                            <TextBlock Grid.Column="4" Text="{Binding DeltaText}" FontFamily="Consolas" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+
+            <!-- Tab 3: SQLite Saves -->
+            <ScrollViewer Grid.Row="1" IsVisible="{Binding IsSavesTabActive}">
+              <StackPanel Spacing="10">
+                <Button Content="💾 保存当前棋局到 SQLite" Command="{Binding SaveCurrentGameCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="#0F766E" Foreground="White" FontWeight="Bold" Padding="10,8" />
+
+                <ItemsControl ItemsSource="{Binding SavedGames}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:XiangqiSaveRowViewModel">
+                      <Border Background="#0B1224" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,8">
+                        <StackPanel Spacing="6">
+                          <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Bold" Foreground="#F8FAFC" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding MetaText}" FontFamily="Consolas" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                          <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
+                            <Button Content="继续对弈" Command="{Binding ContinueGameCommand}" Background="#0284C7" Foreground="White" Padding="10,4" FontSize="11.5" />
+                            <Button Content="复盘" Command="{Binding ReviewGameCommand}" Padding="10,4" FontSize="11.5" />
+                            <Button Content="删除" Command="{Binding DeleteCommand}" Background="#7F1D1D" Foreground="#FECACA" Padding="10,4" FontSize="11.5" />
+                          </WrapPanel>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+
+          </Grid>
+        </Border>
+      </Grid>
+
+    </Grid>
+  </ScrollViewer>
+</UserControl>

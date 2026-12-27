@@ -1,0 +1,30 @@
+<Solution>
+  <Folder Name="/src/Core/">
+    <Project Path="src/Core/Homealo.Core/Homealo.Core.csproj" />
+    <Project Path="src/Core/Homealo.Networking/Homealo.Networking.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/ForzaTelemetry.Core/ForzaTelemetry.Core.csproj" />
+    <Project Path="src/Modules/Homealo.Clipboard/Homealo.Clipboard.csproj" />
+    <Project Path="src/Modules/Homealo.Voice/Homealo.Voice.csproj" />
+    <Project Path="src/Modules/Homealo.Video/Homealo.Video.csproj" />
+    <Project Path="src/Modules/Homealo.Games.Core/Homealo.Games.Core.csproj" />
+    <Project Path="src/Modules/Homealo.Games.Xiangqi/Homealo.Games.Xiangqi.csproj" />
+  </Folder>
+  <Folder Name="/src/Host/">
+    <Project Path="src/Host/Homealo.Host.Core/Homealo.Host.Core.csproj" />
+    <Project Path="src/Host/Homealo.Host.Cli/Homealo.Host.Cli.csproj" />
+  </Folder>
+  <Folder Name="/src/UI/">
+    <Project Path="src/UI/Homealo.UI/Homealo.UI.csproj" />
+  </Folder>
+  <Folder Name="/src/Heads/">
+    <Project Path="src/Heads/Homealo.Desktop/Homealo.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ForzaTelemetry.Tests/ForzaTelemetry.Tests.csproj" />
+    <Project Path="tests/Homealo.Networking.Tests/Homealo.Networking.Tests.csproj" />
+    <Project Path="tests/Homealo.Modules.Tests/Homealo.Modules.Tests.csproj" />
+    <Project Path="tests/Homealo.Games.Xiangqi.Tests/Homealo.Games.Xiangqi.Tests.csproj" />
+  </Folder>
+</Solution>

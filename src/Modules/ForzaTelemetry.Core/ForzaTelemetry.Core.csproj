@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\Homealo.Networking\Homealo.Networking.csproj" />
+    <InternalsVisibleTo Include="ForzaTelemetry.Tests" />
+    <InternalsVisibleTo Include="Homealo.Host.Core" />
+  </ItemGroup>
+</Project>

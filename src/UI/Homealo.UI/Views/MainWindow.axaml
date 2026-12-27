@@ -1,0 +1,14 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Homealo.UI.Views"
+        xmlns:vm="using:Homealo.UI.ViewModels"
+        x:Class="Homealo.UI.Views.MainWindow"
+        x:DataType="vm:MainShellViewModel"
+        Title="Homealo · 个人内网全能中心"
+        Width="1240"
+        Height="820"
+        MinWidth="760"
+        MinHeight="560"
+        Background="#0B1120">
+  <views:MainShellView DataContext="{Binding}" />
+</Window>

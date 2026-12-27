@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <ProjectReference Include="..\..\src\Modules\ForzaTelemetry.Core\ForzaTelemetry.Core.csproj" />
+    <ProjectReference Include="..\..\src\Host\Homealo.Host.Core\Homealo.Host.Core.csproj" />
+    <ProjectReference Include="..\..\src\Heads\Homealo.Desktop\Homealo.Desktop.csproj" />
+  </ItemGroup>
+</Project>

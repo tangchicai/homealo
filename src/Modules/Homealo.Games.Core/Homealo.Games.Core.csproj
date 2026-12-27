@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\Homealo.Core\Homealo.Core.csproj" />
+    <InternalsVisibleTo Include="Homealo.Games.Xiangqi.Tests" />
+  </ItemGroup>
+</Project>

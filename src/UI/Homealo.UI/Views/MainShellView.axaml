@@ -1,0 +1,234 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Homealo.UI.ViewModels"
+             xmlns:views="using:Homealo.UI.Views"
+             x:Class="Homealo.UI.Views.MainShellView"
+             x:DataType="vm:MainShellViewModel"
+             Background="#0B1120"
+             Foreground="#F1F5F9">
+  <UserControl.Styles>
+    <Style Selector="ListBox.bottom-nav ListBoxItem">
+      <Setter Property="Padding" Value="2,6" />
+      <Setter Property="Margin" Value="2,0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox.bottom-nav ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="#1E3A5F" />
+    </Style>
+    <Style Selector="ListBox.bottom-nav ListBoxItem:selected TextBlock.nav-label">
+      <Setter Property="Foreground" Value="#38BDF8" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border x:Name="SafeAreaRoot" Background="#0B1120">
+    <Grid RowDefinitions="Auto,*,Auto">
+      <!-- Top Header Bar (Desktop Wide) -->
+      <Border Grid.Row="0"
+              IsVisible="{Binding !IsCompactLayout}"
+              Background="#111827"
+              BorderBrush="#1F2937"
+              BorderThickness="0,0,0,1"
+              Padding="16,12">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <Border Background="#0EA5E9" CornerRadius="8" Width="34" Height="34">
+              <TextBlock Text="H" FontWeight="Bold" FontSize="18" Foreground="#082F49"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Homealo" FontSize="16" FontWeight="Bold" Foreground="#F8FAFC" />
+              <TextBlock Text=".NET 11 · Avalonia 12 · WG / LAN" FontSize="11" Foreground="#94A3B8" />
+            </StackPanel>
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Border Background="#1E293B" CornerRadius="999" Padding="10,4">
+                <TextBlock Text="{Binding RouteHealthBadge}" FontSize="12" Foreground="#E2E8F0" />
+              </Border>
+              <TextBlock Text="{Binding HostStatusText}" FontSize="12.5" FontWeight="SemiBold"
+                         Foreground="#38BDF8" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="{Binding HostUrlsSummary}" FontSize="11" Foreground="#94A3B8"
+                       TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+
+          <Button Grid.Column="2"
+                  IsVisible="{Binding IsHostSupported}"
+                  IsEnabled="{Binding !IsHostBusy}"
+                  Command="{Binding ToggleHostCommand}"
+                  Padding="14,8"
+                  CornerRadius="8"
+                  Background="#0284C7"
+                  Foreground="White"
+                  VerticalAlignment="Center">
+            <TextBlock Text="启停内嵌 Host" FontWeight="SemiBold" FontSize="12.5" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- Top Header Bar (Mobile Compact) -->
+      <Border Grid.Row="0"
+              IsVisible="{Binding IsCompactLayout}"
+              Background="#111827"
+              BorderBrush="#1F2937"
+              BorderThickness="0,0,0,1"
+              Padding="12,8">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <Border Grid.Column="0" Background="#0EA5E9" CornerRadius="8" Width="30" Height="30" VerticalAlignment="Center">
+            <TextBlock Text="H" FontWeight="Bold" FontSize="16" Foreground="#082F49"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="Homealo" FontSize="14.5" FontWeight="Bold" Foreground="#F8FAFC" VerticalAlignment="Center" />
+              <TextBlock Text="·" FontSize="13" Foreground="#475569" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding SelectedModule.Title}" FontSize="13" FontWeight="SemiBold"
+                         Foreground="#38BDF8" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="{Binding HostUrlsSummary}" FontSize="10.5" Foreground="#94A3B8"
+                       TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Border Background="#1E293B" CornerRadius="999" Padding="8,3" MaxWidth="140">
+              <TextBlock Text="{Binding RouteHealthBadge}" FontSize="10.5" Foreground="#E2E8F0"
+                         TextTrimming="CharacterEllipsis" />
+            </Border>
+            <Button IsVisible="{Binding IsHostSupported}"
+                    IsEnabled="{Binding !IsHostBusy}"
+                    Command="{Binding ToggleHostCommand}"
+                    Padding="9,5"
+                    CornerRadius="7"
+                    Background="#0284C7"
+                    Foreground="White"
+                    VerticalAlignment="Center">
+              <TextBlock Text="Host" FontWeight="SemiBold" FontSize="11.5" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Main Split Content (Desktop Rail + Full-Width Workspace on Mobile) -->
+      <Grid x:Name="BodyGrid" Grid.Row="1" ColumnDefinitions="210,*">
+        <Border x:Name="LeftRail"
+                Grid.Column="0"
+                IsVisible="{Binding !IsCompactLayout}"
+                Background="#0F172A"
+                BorderBrush="#1E293B"
+                BorderThickness="0,0,1,0"
+                Padding="10,12">
+          <Grid RowDefinitions="*,Auto">
+            <ListBox Grid.Row="0"
+                     ItemsSource="{Binding Modules}"
+                     SelectedItem="{Binding SelectedModule}"
+                     Background="Transparent"
+                     BorderThickness="0">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:NavModuleItem">
+                  <Border Padding="8,9" CornerRadius="8">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                      <TextBlock Grid.Column="0" Text="{Binding Icon}" FontSize="15" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold"
+                                 Foreground="#E2E8F0" VerticalAlignment="Center" />
+                      <Border Grid.Column="2" Background="#1E293B" CornerRadius="6" Padding="6,2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding PhaseTag}" FontSize="10" Foreground="#94A3B8" />
+                      </Border>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <Border Grid.Row="1" Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,10,0,0">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Phase 0 底座状态" FontSize="11" FontWeight="Bold" Foreground="#38BDF8" />
+                <TextBlock Text="{Binding ForzaCoreSummary}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Border>
+
+        <!-- Active Workspace -->
+        <Grid x:Name="WorkspaceHost" Grid.Column="1">
+          <Panel IsVisible="{Binding IsNetworkPageActive}">
+            <views:NetworkPageView DataContext="{Binding NetworkPage}" />
+          </Panel>
+
+          <Panel IsVisible="{Binding IsClipboardPageActive}">
+            <views:ClipboardPageView DataContext="{Binding ClipboardPage}" />
+          </Panel>
+
+          <Panel IsVisible="{Binding IsForzaPageActive}">
+            <views:ForzaPageView DataContext="{Binding ForzaPage}" />
+          </Panel>
+
+          <Panel IsVisible="{Binding IsVoicePageActive}">
+            <views:VoicePageView DataContext="{Binding VoicePage}" />
+          </Panel>
+
+          <Panel IsVisible="{Binding IsVideoPageActive}">
+            <views:VideoPageView DataContext="{Binding VideoPage}" />
+          </Panel>
+
+          <Panel IsVisible="{Binding IsGamesPageActive}">
+            <views:GamesPageView DataContext="{Binding GamesPage}" />
+          </Panel>
+
+          <Border IsVisible="{Binding IsPlaceholderPageActive}" Padding="24" VerticalAlignment="Center" HorizontalAlignment="Center"
+                  Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="14" MaxWidth="560">
+            <StackPanel Spacing="12">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="{Binding SelectedModule.Icon}" FontSize="28" VerticalAlignment="Center" />
+                <StackPanel>
+                  <TextBlock Text="{Binding SelectedModule.Title}" FontSize="20" FontWeight="Bold" Foreground="#F8FAFC" />
+                  <TextBlock Text="{Binding SelectedModule.PhaseTag}" FontSize="12" Foreground="#38BDF8" />
+                </StackPanel>
+              </StackPanel>
+              <TextBlock Text="{Binding SelectedModule.Description}" FontSize="14" Foreground="#CBD5E1" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Grid>
+
+      <!-- Mobile Bottom Navigation Bar -->
+      <Border Grid.Row="2"
+              IsVisible="{Binding IsCompactLayout}"
+              Background="#0F172A"
+              BorderBrush="#1E293B"
+              BorderThickness="0,1,0,0"
+              Padding="4,4,4,6">
+        <ListBox Classes="bottom-nav"
+                 ItemsSource="{Binding Modules}"
+                 SelectedItem="{Binding SelectedModule}"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.VerticalScrollBarVisibility="Disabled">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Columns="6" />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:NavModuleItem">
+              <StackPanel Spacing="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Icon}" FontSize="16" HorizontalAlignment="Center" />
+                <TextBlock Classes="nav-label"
+                           Text="{Binding ShortTitle}"
+                           FontSize="10.5"
+                           FontWeight="Medium"
+                           Foreground="#CBD5E1"
+                           HorizontalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+    </Grid>
+  </Border>
+</UserControl>

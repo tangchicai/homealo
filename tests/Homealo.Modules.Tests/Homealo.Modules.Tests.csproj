@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <ProjectReference Include="..\..\src\Core\Homealo.Core\Homealo.Core.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Homealo.Clipboard\Homealo.Clipboard.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Homealo.Voice\Homealo.Voice.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Homealo.Video\Homealo.Video.csproj" />
+    <ProjectReference Include="..\..\src\Host\Homealo.Host.Core\Homealo.Host.Core.csproj" />
+    <ProjectReference Include="..\..\src\UI\Homealo.UI\Homealo.UI.csproj" />
+  </ItemGroup>
+</Project>

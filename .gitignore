@@ -1,0 +1,25 @@
+# .NET build artifacts
+bin/
+obj/
+publish/
+publish-out/
+TestResults/
+*.user
+*.suo
+*.vsidx
+.vs/
+.idea/
+
+# Runtime local data / recordings / DB (never commit)
+data/*
+!data/cars.json
+recordings/
+*.fudp
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# Package outputs
+*.apk
+*.aab

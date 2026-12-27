@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <ProjectReference Include="..\..\src\Core\Homealo.Core\Homealo.Core.csproj" />
+    <ProjectReference Include="..\..\src\Core\Homealo.Networking\Homealo.Networking.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Homealo.Games.Core\Homealo.Games.Core.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Homealo.Games.Xiangqi\Homealo.Games.Xiangqi.csproj" />
+    <ProjectReference Include="..\..\src\Host\Homealo.Host.Core\Homealo.Host.Core.csproj" />
+  </ItemGroup>
+</Project>

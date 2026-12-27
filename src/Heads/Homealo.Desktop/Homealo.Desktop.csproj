@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Homealo</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\..\data\cars.json" Link="data\cars.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="SharpHook" />
+    <ProjectReference Include="..\..\UI\Homealo.UI\Homealo.UI.csproj" />
+    <ProjectReference Include="..\..\Host\Homealo.Host.Core\Homealo.Host.Core.csproj" />
+    <InternalsVisibleTo Include="ForzaTelemetry.Tests" />
+  </ItemGroup>
+</Project>
